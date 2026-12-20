@@ -1,0 +1,9 @@
+well stocked  CP-SAT  jobs=17 unmet= 0 late=0
+well stocked  FCFS    jobs=17 unmet= 0 late=0
+normal        CP-SAT  jobs=14 unmet= 3 late=0
+normal        FCFS    jobs=15 unmet= 2 late=0
+conflict      CP-SAT  jobs= 4 unmet=13 late=0
+conflict      FCFS    jobs= 4 unmet=13 late=0
+Tasks for HPC degradation: ['Borescope', 'CompressorWash', 'BladeReplacement']
+normal, unmet by CP-SAT ['Urgent', 'Planned', 'Planned']
+normal, unmet by FCFS ['Critical', 'Critical']

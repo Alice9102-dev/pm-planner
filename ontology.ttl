@@ -1,0 +1,28 @@
+@prefix : <http://example.org/pm#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:s3_rising :indicates :HPC_Degradation .
+
+:Borescope a :MaintenanceTask ;
+    :cost 4 ;
+    :durationDays 1 ;
+    :precedes :BladeReplacement,
+        :CompressorWash ;
+    :requiresSkill :Inspector .
+
+:HPC_Degradation :addressedBy :BladeReplacement,
+        :Borescope,
+        :CompressorWash ;
+    :affects :HPC .
+
+:BladeReplacement a :MaintenanceTask ;
+    :cost 26 ;
+    :durationDays 3 ;
+    :requiresPart :HPCBladeSet ;
+    :requiresSkill :Compressor .
+
+:CompressorWash a :MaintenanceTask ;
+    :cost 4 ;
+    :durationDays 1 ;
+    :requiresSkill :General .
+

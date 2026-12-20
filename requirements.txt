@@ -1,0 +1,10 @@
+numpy
+pandas
+scikit-learn
+langgraph
+ortools
+rdflib
+rank_bm25
+mcp
+streamlit
+altair
