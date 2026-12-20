@@ -1,7 +1,7 @@
 """Human-in-the-loop multi-agent inspection.
 Short-term memory: LangGraph checkpointer (holds state while waiting for you).
 Long-term memory: SQLite (memory.db). RAG: BM25 retrieval. MCP: predict/diagnose tools via an MCP client."""
-import asyncio, json, pandas as pd, streamlit as st, os, sqlite3, time, urllib.request
+import llmio, asyncio, json, pandas as pd, streamlit as st, os, sqlite3, time, urllib.request
 from typing import TypedDict
 from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.memory import MemorySaver
@@ -26,11 +26,8 @@ def mcp_call(name,args):
 def say(agent,facts,model):
     """Each agent reports in its own voice if a local model is available."""
     if model:
-        try:
-            body={"model":model,"stream":False,"prompt":f"You are the {agent} in an aircraft maintenance team. Report these facts in 2 plain sentences. Add nothing.\n{facts}"}
-            r=urllib.request.Request("http://localhost:11434/api/generate",json.dumps(body).encode(),{"Content-Type":"application/json"})
-            return json.load(urllib.request.urlopen(r,timeout=60))["response"]
-        except OSError: pass
+        try: return llmio.generate(f"You are the {agent} in an aircraft maintenance team. Report these facts in 2 plain sentences. Add nothing.\n{facts}",model)
+        except (OSError,KeyError,ValueError): pass
     return facts
 
 class S(TypedDict, total=False):

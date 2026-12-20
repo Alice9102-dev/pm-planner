@@ -33,4 +33,4 @@ LLM features are untested with a live Ollama model. Deep models were not repeate
 ## Deploy (Streamlit Community Cloud)
 Push the contents of this folder (app.py at the top level) to a GitHub repo, then at share.streamlit.io choose the repo, branch main, file app.py, Python 3.12.
 requirements.txt is the deployment set and needs no PyTorch. Use requirements-train.txt only to retrain (models.py, seeds.py).
-On the cloud the local LLM (Ollama) is not available, so leave "Agents speak with the local LLM" off. Records are shared by all visitors and reset when the app restarts.
+On the cloud, Ollama is not available. Add ANTHROPIC_API_KEY in the app's Secrets and the chat and agent reports use Claude instead (sidebar shows which one is in use). Never put the key in the code. Records are shared by all visitors and reset when the app restarts.

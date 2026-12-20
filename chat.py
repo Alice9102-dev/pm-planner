@@ -1,5 +1,6 @@
-"""Chat with the project: a local LLM (Ollama) chooses tools; every call is shown."""
-import json, urllib.request, streamlit as st
+"""Chat with the project: a language model (Claude or local Ollama) chooses tools; every call is shown."""
+import json, streamlit as st
+import llmio
 import agents
 
 def tools(out,res):
@@ -23,10 +24,7 @@ SPECS=[spec("engine_status","RUL, urgency and rule for one engine",{"engine_id":
  spec("engine_history","What the agents did to an engine and why (evidence used)",{"engine_id":"integer"},["engine_id"]),
  spec("plan","Build a 30 day schedule, optionally with changed resources (what-if)",{"technicians":"integer","blade_sets":"integer","budget":"integer"},[])]
 
-def ollama(model,messages):
-    body=json.dumps({"model":model,"messages":messages,"tools":SPECS,"stream":False,"options":{"temperature":0}}).encode()
-    r=urllib.request.Request("http://localhost:11434/api/chat",body,{"Content-Type":"application/json"})
-    return json.load(urllib.request.urlopen(r,timeout=180))["message"]
+def ollama(model,messages): return llmio.chat(model,messages,SPECS)   # Claude or Ollama, see llmio.py
 
 def answer(question,history,model,fn,llm=ollama):
     msgs=[{"role":"system","content":"You are a maintenance planning assistant. Use tools for every fact and number. If tools do not give it, say you do not know."}]
@@ -55,9 +53,9 @@ def ui(out,res,model):
     if q:
         with st.chat_message("user"): st.write(q)
         try:
-            with st.spinner("The local model is thinking"):
+            with st.spinner("The model is thinking"):
                 text,trace=answer(q,[{"role":m["role"],"content":m["content"]} for m in log],model,tools(out,res))
         except OSError as e:
-            st.error(f"Could not reach Ollama with model '{model}'. Start Ollama and run: ollama pull {model}  ({e})"); return
+            st.error(f"Could not reach the model '{model}' ({llmio.provider()}). "+("Check the API key and model name." if llmio.provider()=="claude" else f"Start Ollama and run: ollama pull {model}")+f"  ({e})"); return
         log+=[{"role":"user","content":q},{"role":"assistant","content":text,"trace":trace}]
         with st.chat_message("assistant"): show(trace); st.write(text)

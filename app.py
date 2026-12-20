@@ -6,7 +6,8 @@ from views import flow, analysis, graph
 st.set_page_config("Predictive Maintenance Planner",layout="wide"); st.title("Predictive Maintenance Planner")
 sb=st.sidebar; sb.header("Resources (30 days)")
 res={"technicians":sb.slider("Technicians",1,8,3),"blade_sets":sb.slider("HPC blade sets",0,15,4),"budget":sb.slider("Budget (thousand $)",0,600,200,10),"compressor_techs":sb.slider("Technicians certified for blade work",1,8,3)}
-llm=sb.toggle("Agents speak with the local LLM",False); model=sb.text_input("Ollama model","llama3.2")
+import llmio
+llm=sb.toggle("Agents speak with the language model",False); model=sb.text_input("Model",llmio.default_model()); sb.caption(f"Using: {llmio.provider()}")
 info=json.load(open("predictions.json"))
 @st.cache_data
 def plan_for(r): return run(load(),dict(r))

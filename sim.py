@@ -89,8 +89,9 @@ def compare(seeds=20,**kw):
           "Agents without negotiation":dict(policy="agents",negotiate=False)}
     rows=[]
     for name,p in pols.items():
-        df=pd.DataFrame([Sim(seed=k,**p,**kw).run() for k in range(seeds)])
-        rows.append({"policy":name,**{f"{c}":f"{df[c].mean():.1f} ± {df[c].std():.1f}" for c in ["failures","days out of service","repairs","total cost"]},"_cost":df["total cost"].mean(),"_fail":df.failures.mean()})
+        df=pd.DataFrame([Sim(seed=k,**p,**kw).run() for k in range(seeds)]); row={"policy":name}
+        for c in ["failures","days out of service","repairs","total cost"]: row[c]=df[c].mean(); row[c+" sd"]=df[c].std()
+        rows.append(row)
     return pd.DataFrame(rows)
 if __name__=="__main__":
-    r=compare(); print(r.drop(columns=["_cost","_fail"]).to_string(index=False))
+    print(compare().round(1).to_string(index=False))
