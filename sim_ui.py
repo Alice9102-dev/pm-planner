@@ -6,7 +6,8 @@ import sim
 def fleet(): return sim.prepare()
 
 @st.cache_data
-def compare(seeds,ntech,ncomp,lead,stock): fleet(); return sim.compare(seeds,ntech=ntech,ncomp=ncomp,lead=lead,stock=stock)
+def compare(seeds,ntech,ncomp,lead,stock,version=2):   # raise version to drop results saved by older code
+    fleet(); return sim.compare(seeds,ntech=ntech,ncomp=ncomp,lead=lead,stock=stock)
 
 def bars(df,col,title,note):
     d=df[["policy",col]].copy(); d["mine"]=d.policy.str.startswith("Agents")
@@ -24,7 +25,7 @@ def ui():
     seeds=a.slider("Random starts",3,30,10,help="How many times each strategy is simulated, each from a different starting point"); ntech=b.slider("Technicians",1,8,3,key="s_t"); ncomp=c.slider("Certified for blades",1,8,1,key="s_c",help="Technicians allowed to replace blades"); lead=d.slider("Part delivery (days)",1,30,10)
     view=st.radio("View",["Compare strategies","Remove an agent skill","Negotiation","One run"],horizontal=True)
     if view in("Compare strategies","Remove an agent skill"):
-        with st.spinner("Simulating"): df=compare(seeds,ntech,min(ncomp,ntech),lead,4)
+        with st.spinner("Simulating"): df=compare(seeds,ntech,min(ncomp,ntech),lead,4,2)
         if view=="Compare strategies":
             df=df.iloc[:4]; r=df.set_index("policy"); ag=r.loc["Agents (full)"]; fc=r.loc["First come, first served"]; re=r.loc["Reactive (fix after failure)"]
             st.success(f"Over 90 days the agent team averaged **{ag['failures']:.1f} failures**, against {fc['failures']:.1f} for first come first served and {re['failures']:.1f} for fixing after failure. It kept engines on the ground for {ag['days out of service']:.0f} engine-days (first come first served: {fc['days out of service']:.0f}). Lowest total cost: **{r['total cost'].idxmin()}**.")
